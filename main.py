@@ -135,7 +135,7 @@ def delete_remote(id_: int):
 
 
 def add_local(id_: int, directory: Path, filename: str = ""):
-    url = requests.get(f"https://e621.net/posts/{id_}.json", headers=headers, auth=AUTH).json()["post"]["file"]["url"]
+    url = requests.get(f"https://e621.net/posts/{id_}.json", headers=headers, auth=AUTH).json()["files"]["original"]["url"]
     if url is None:
         return None
     response = requests.get(url, stream=True)
@@ -282,19 +282,8 @@ def sync():
     print("[INFO] Ungrouped posts done!\n")
     print("[INFO] Sync complete!")
 
-
-def do_sync():
-    try:
-        sync()
-    except Exception:
-        pass
-
 if __name__ == '__main__':
     print("[INFO] Preparing, please wait...")
     load_config()
-    schedule.every(TIMER).seconds.do(do_sync)
-    do_sync()
+    sync()
 
-    while True:
-        schedule.run_pending()
-        time.sleep(1)
